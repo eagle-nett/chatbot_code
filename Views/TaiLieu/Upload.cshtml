@@ -1,0 +1,80 @@
+﻿@model QuanLy.Models.TaiLieu
+@{
+    ViewData["Title"] = "Upload tài liệu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="alert alert-warning">@ViewBag.Message</div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<form asp-action="Upload" method="post" enctype="multipart/form-data">
+    <div class="form-group mb-3">
+        <label for="tieuDe" class="form-label">Tiêu đề</label>
+        <input type="text" name="tieuDe" class="form-control" />
+        @if (ViewData.ModelState["tieuDe"]?.Errors.Any() == true)
+        {
+            <span class="text-danger">@ViewData.ModelState["tieuDe"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+    <div class="form-group mb-3">
+        <label for="loaiTaiLieuId" class="form-label">Loại tài liệu</label>
+        <select name="loaiTaiLieuId" class="form-control">
+            <option value="">-- Chọn loại tài liệu --</option>
+            @if (ViewBag.LoaiTaiLieus != null)
+            {
+                @foreach (var loai in ViewBag.LoaiTaiLieus)
+                {
+                    <option value="@loai.Id">@loai.TenLoai</option>
+                }
+            }
+            else
+            {
+                <option value="" disabled>Không có loại tài liệu nào</option>
+            }
+        </select>
+        @if (ViewData.ModelState["loaiTaiLieuId"]?.Errors.Any() == true)
+        {
+            <span class="text-danger">@ViewData.ModelState["loaiTaiLieuId"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+    <div class="form-group mb-3">
+        <label for="capTaiLieu" class="form-label">Cấp tài liệu</label>
+        <select name="capTaiLieu" class="form-control">
+            <option value="">-- Chọn cấp tài liệu --</option>
+            @if (ViewBag.CapTaiLieus != null)
+            {
+                @foreach (var cap in ViewBag.CapTaiLieus)
+                {
+                    <option value="@cap">@cap</option>
+                }
+            }
+            else
+            {
+                <option value="" disabled>Không có cấp tài liệu nào</option>
+            }
+        </select>
+        @if (ViewData.ModelState["capTaiLieu"]?.Errors.Any() == true)
+        {
+            <span class="text-danger">@ViewData.ModelState["capTaiLieu"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+    <div class="form-group mb-3">
+        <label for="file" class="form-label">Chọn file</label>
+        <input type="file" name="file" class="form-control" />
+        @if (ViewData.ModelState["file"]?.Errors.Any() == true)
+        {
+            <span class="text-danger">@ViewData.ModelState["file"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+    <button type="submit" class="btn btn-primary">Upload</button>
+    <a href="@Url.Action("Index")" class="btn btn-secondary">Quay lại</a>
+</form>

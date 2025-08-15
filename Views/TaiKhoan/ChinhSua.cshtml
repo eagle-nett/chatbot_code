@@ -1,0 +1,57 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Chỉnh Sửa Tài Khoản";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h2 class="mb-0">Chỉnh Sửa Tài Khoản</h2>
+    </div>
+    <div class="card-body">
+        <form asp-action="ChinhSua" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input name="email" value="@Model.Email" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Họ Tên</label>
+                <input name="hoTen" value="@Model.HoTen" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Phòng Ban</label>
+                <select name="maPhongBan" class="form-select" required>
+                    @foreach (var phongBan in ViewBag.PhongBans)
+                    {
+                        <option value="@phongBan.MaPhongBan" selected="@(phongBan.MaPhongBan == Model.MaPhongBan ? "selected" : "")">
+                            @phongBan.TenPhongBan
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Vai Trò</label>
+                <select name="role" class="form-select" required>
+                    @foreach (var role in ViewBag.Roles)
+                    {
+                        <option value="@role" selected="@(Model.Roles.Contains(role) ? "selected" : "")">@role</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Mật Khẩu Mới (Để trống nếu không thay đổi)</label>
+                <input name="password" type="password" class="form-control" />
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Lưu</button>
+                <a asp-action="DanhSach" class="btn btn-secondary">Quay lại</a>
+            </div>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger mt-3" role="alert">
+                    @Html.ValidationSummary()
+                </div>
+            }
+        </form>
+    </div>
+</div>

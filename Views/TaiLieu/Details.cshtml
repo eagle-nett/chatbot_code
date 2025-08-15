@@ -1,0 +1,29 @@
+﻿@model QuanLy.Models.TaiLieu
+@{
+    ViewData["Title"] = "Chi tiết tài liệu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title">@Model.TieuDe</h4>
+        <hr />
+        <dl class="row">
+            <dt class="col-sm-3">Loại tài liệu</dt>
+            <dd class="col-sm-9">@Model.LoaiTaiLieu?.TenLoai</dd>
+            <dt class="col-sm-3">Phòng ban</dt>
+            <dd class="col-sm-9">@Model.PhongBan?.TenPhongBan</dd>
+            <dt class="col-sm-3">Người tạo</dt>
+            <dd class="col-sm-9">@Model.NguoiTao?.UserName</dd>
+            <dt class="col-sm-3">Ngày tạo</dt>
+            <dd class="col-sm-9">@Model.NgayTao.ToString("dd/MM/yyyy")</dd>
+            <dt class="col-sm-3">Loại</dt>
+            <dd class="col-sm-9">@(Model.LoaiTaiLieu?.TenLoai == "Chung" ? "Chung" : "Riêng")</dd>
+            <dt class="col-sm-3">File</dt>
+            <dd class="col-sm-9"><a href="@Url.Action("Download", new { id = Model.Id })" class="btn btn-primary btn-sm">Tải xuống</a></dd>
+        </dl>
+    </div>
+</div>
+<a href="@Url.Action("Index")" class="btn btn-secondary mt-3">Quay lại</a>

@@ -1,0 +1,45 @@
+﻿@model QuanLy.Models.TaiLieu
+
+
+@{
+    ViewData["Title"] = "Xóa tài liệu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card mt-4">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Xác nhận xóa tài liệu</h4>
+    </div>
+    <div class="card-body">
+        <p class="lead">
+            Bạn có chắc chắn muốn xóa tài liệu:
+            <strong class="text-danger">@Model.TieuDe</strong>?
+        </p>
+
+        <ul class="list-group mb-3">
+            <li class="list-group-item">
+                <strong>Loại tài liệu:</strong> @Model.LoaiTaiLieu?.TenLoai
+            </li>
+            <li class="list-group-item">
+                <strong>Phòng ban:</strong> @Model.PhongBan?.TenPhongBan
+            </li>
+            <li class="list-group-item">
+                <strong>Người tạo:</strong> @Model.NguoiTao?.UserName
+            </li>
+            <li class="list-group-item">
+                <strong>Ngày tạo:</strong> @Model.NgayTao.ToString("dd/MM/yyyy")
+            </li>
+        </ul>
+
+        <div class="d-flex justify-content-between">
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Xóa
+                </button>
+            </form>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Hủy
+            </a>
+        </div>
+    </div>
+</div>

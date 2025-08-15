@@ -1,0 +1,215 @@
+﻿@{
+    ViewData["Title"] = "ChatBot Hỗ Trợ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Tổng thể khung chat */
+    .chat-card {
+        border-radius: 1rem !important;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        height: 75vh; /* Chiều cao khung chat */
+        max-height: 800px;
+    }
+
+    .chat-header {
+        background: linear-gradient(135deg, #0d6efd, #0d65d4);
+        color: white;
+        border-top-left-radius: 1rem !important;
+        border-top-right-radius: 1rem !important;
+        padding: 1rem;
+        text-align: center;
+    }
+
+    /* Cửa sổ nội dung chat */
+    .chat-window {
+        flex-grow: 1;
+        padding: 1.5rem;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        background-color: #f8f9fa;
+    }
+
+    /* Định dạng chung cho mỗi tin nhắn */
+    .chat-message {
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        max-width: 75%;
+        line-height: 1.5;
+        word-wrap: break-word;
+    }
+
+    /* Tin nhắn của người dùng */
+    .user-message {
+        background-color: #0d6efd;
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 0.25rem;
+    }
+
+    /* Tin nhắn của bot */
+    .bot-message {
+        background-color: #e9ecef;
+        color: #333;
+        align-self: flex-start;
+        border-bottom-left-radius: 0.25rem;
+    }
+
+        .bot-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+    /* Hiệu ứng "đang gõ" của bot */
+    .typing-indicator {
+        align-self: flex-start;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .typing-indicator span {
+            height: 10px;
+            width: 10px;
+            background-color: #ced4da;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+            .typing-indicator span:nth-child(2) {
+                animation-delay: -0.32s;
+            }
+
+            .typing-indicator span:nth-child(3) {
+                animation-delay: -0.16s;
+            }
+
+
+    /* Khung nhập liệu */
+    .chat-input-area {
+        border-top: 1px solid #dee2e6;
+        padding: 1rem;
+        background-color: #fff;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-9">
+            <div class="card chat-card">
+                <div class="card-header chat-header">
+                    <h3 class="mb-0">🤖 ChatBot Hỗ Trợ Nội Bộ</h3>
+                </div>
+
+                <div id="chat-window" class="card-body chat-window">
+                    <div class="chat-message bot-message">
+                        Xin chào! Tôi có thể giúp gì cho bạn hôm nay?
+                    </div>
+                </div>
+
+                <div class="card-footer chat-input-area">
+                    <div class="input-group">
+                        <input type="text" id="chat-input" class="form-control form-control-lg border-0" placeholder="Nhập câu hỏi của bạn ở đây..." />
+                        <button id="send-btn" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-send-fill" viewBox="0 0 16 16">
+                                <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083l4.999-14.685Zm-1.557 1.09l-4.711 13.688L5.043 9.574l9.368-6.196Z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const chatWindow = document.getElementById("chat-window");
+        const chatInput = document.getElementById("chat-input");
+        const sendBtn = document.getElementById("send-btn");
+
+        // Hàm gửi tin nhắn
+        function sendMessage() {
+            const question = chatInput.value.trim();
+            if (!question) return;
+
+            // Thêm tin nhắn của người dùng vào cửa sổ chat
+            appendMessage(question, 'user');
+            chatInput.value = ""; // Xóa input
+            showTypingIndicator(); // Hiển thị hiệu ứng chờ
+
+            // Gửi yêu cầu tới server
+            fetch('/Chat/Ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return res.json();
+            })
+            .then(data => {
+                removeTypingIndicator();
+                appendMessage(data.answer, 'bot');
+            })
+            .catch(() => {
+                removeTypingIndicator();
+                appendMessage("❌ Rất tiếc, đã có lỗi xảy ra. Vui lòng thử lại sau.", 'bot', true);
+            });
+        }
+
+        // Hàm thêm tin nhắn vào cửa sổ chat
+        function appendMessage(text, sender, isError = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', `${sender}-message`);
+            if (isError) {
+                messageDiv.classList.add('error');
+            }
+            // Chuyển đổi ký tự xuống dòng thành thẻ <br>
+            messageDiv.innerHTML = text.replace(/\n/g, "<br>");
+            chatWindow.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Hàm hiển thị hiệu ứng đang chờ
+        function showTypingIndicator() {
+            const indicatorDiv = document.createElement('div');
+            indicatorDiv.id = 'typing-indicator';
+            indicatorDiv.classList.add('chat-message', 'typing-indicator');
+            indicatorDiv.innerHTML = `<span></span><span></span><span></span>`;
+            chatWindow.appendChild(indicatorDiv);
+            scrollToBottom();
+        }
+
+        // Hàm xóa hiệu ứng đang chờ
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // Hàm tự động cuộn xuống dưới
+        function scrollToBottom() {
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        // Lắng nghe sự kiện click nút gửi
+        sendBtn.addEventListener("click", sendMessage);
+
+        // Lắng nghe sự kiện nhấn Enter trong ô input
+        chatInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault(); // Ngăn hành vi mặc định của Enter (xuống dòng)
+                sendMessage();
+            }
+        });
+    </script>
+}

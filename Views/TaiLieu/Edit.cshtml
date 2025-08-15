@@ -1,0 +1,66 @@
+﻿@* @model QuanLy.Models.TaiLieu
+
+@{
+    ViewData["Title"] = "Sửa Tài Liệu";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-action="Edit" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="TieuDe" class="control-label"></label>
+        <input asp-for="TieuDe" class="form-control" />
+        <span asp-validation-for="TieuDe" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="LoaiTaiLieuId" class="control-label"></label>
+        <select asp-for="LoaiTaiLieuId" class="form-control" asp-items="ViewBag.LoaiTaiLieuId"></select>
+        <span asp-validation-for="LoaiTaiLieuId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MaPhongBan" class="control-label"></label>
+        <select asp-for="MaPhongBan" class="form-control" asp-items="ViewBag.MaPhongBan"></select>
+        <span asp-validation-for="MaPhongBan" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>File hiện tại</label>
+        @if (!string.IsNullOrEmpty(Model.NoiDung))
+        {
+            <p>
+                <a href="~/uploads/@Model.NoiDung" target="_blank">@Model.NoiDung</a>
+            </p>
+        }
+        else
+        {
+            <p>Không có file</p>
+        }
+    </div>
+
+    <div class="form-group">
+        <label for="file">Tải lên file mới (nếu muốn thay thế)</label>
+        <input type="file" name="file" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+ *@
